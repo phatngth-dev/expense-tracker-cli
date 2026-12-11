@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a problem with expense-cli
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please use the **Makefile** (`make build`, `make run`)
+        when building from source — it is the sole task runner.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior and the exact command you ran.
+      placeholder: |
+        $ expense-cli add --description Lunch --amount 20
+        ...actual output/error...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: Describe the expected output or behavior.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / build
+      description: Output of `expense-cli --version`, or the release tag / commit.
+      placeholder: expense-cli 0.1.0 (linux-x64)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Ubuntu 24.04, macOS 15, Windows 11
+  - type: textarea
+    id: data-file
+    attributes:
+      label: Storage details
+      description: |
+        Which data file is used (`expense-cli storage` output)? Do NOT paste
+        personal expense data — a minimal redacted sample showing the problem
+        is enough, and note whether the JSON file parses as valid JSON.
+      placeholder: Minimal redacted sample, or "not storage related".

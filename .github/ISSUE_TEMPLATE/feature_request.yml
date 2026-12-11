@@ -1,0 +1,41 @@
+name: Feature request
+description: Suggest an improvement for expense-cli
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What are you trying to do that expense-cli cannot do today?
+      placeholder: I want to ... but expense-cli currently ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the command/options/output you would like.
+      placeholder: |
+        $ expense-cli add --description Lunch --amount 20 --tag work
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Expenses (add/list/update/delete/summary)
+        - Budgets
+        - Export (CSV)
+        - Storage / data file
+        - CLI UX (parsing, output, exit codes)
+        - Docs / manual
+        - Build & CI/CD
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      placeholder: Workarounds you use today, if any.

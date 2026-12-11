@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation / manual
+    url: https://phatngth-dev.github.io/expense-tracker-cli/
+    about: Usage, commands reference, storage format, and development guides.
+  - name: Releases
+    url: https://github.com/phatngth-dev/expense-tracker-cli/releases
+    about: Download self-contained binaries or read release notes.
