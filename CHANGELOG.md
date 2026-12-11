@@ -13,6 +13,12 @@ into its own section.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-11
+
+### Other Changes
+
+- No notable changes.
+
 ## [0.1.1] - 2026-12-11
 
 ### Refactoring
@@ -61,5 +67,6 @@ for install instructions and checksums.
 - CONTRIBUTING guide with Conventional Commits style
 
 [0.1.0]: https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.0
-[Unreleased]: https://github.com/phatngth-dev/expense-tracker-cli/compare/v0.1.1...HEAD
 [0.1.1]: https://github.com/phatngth-dev/expense-tracker-cli/compare/v0.1.0...v0.1.1
+[Unreleased]: https://github.com/phatngth-dev/expense-tracker-cli/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/phatngth-dev/expense-tracker-cli/compare/v0.1.1...v0.1.2
