@@ -149,27 +149,34 @@ jobs:
     needs:
       - verify
       - create-release
+    permissions:
+      contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
-      - name: Generate CHANGELOG.md section for this release
+      - name: Generate changelog section and manual page
         run: make changelog VERSION=${{ needs.verify.outputs.version }}
 
       # The bot push uses GITHUB_TOKEN, which does not trigger workflows,
-      # so maintaining the changelog costs no extra CI minutes.
-      - name: Commit CHANGELOG.md to main
+      # so maintaining the changelog costs no CI minutes. workflow_dispatch
+      # is exempt from that rule, so explicitly redeploy Pages afterwards to
+      # publish the regenerated docs/changelog.html in the same release run.
+      - name: Commit changelog to main and redeploy Pages
         shell: bash
         env:
           TAG: ${{ needs.verify.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet; then
-            echo "CHANGELOG.md unchanged; nothing to commit."
+            echo "Changelog unchanged; nothing to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "chore(release): add changelog for ${TAG}"
           git push origin HEAD:main
+          gh workflow run pages.yml --ref main --repo "${GITHUB_REPOSITORY}"

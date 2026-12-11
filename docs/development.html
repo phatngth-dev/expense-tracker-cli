@@ -96,8 +96,11 @@ previous tag by type (Features, Bug Fixes, Performance, Refactoring, Tests, Docu
 Build &amp; CI/CD, Dependencies, Other), inserts a dated section under <code>## [Unreleased]</code>, clears the
 staging notes it folds in, and refreshes compare links. It is idempotent (re-running for the same
 version is a no-op) and supports <code>--dry-run</code> previews. The release workflow's
-<code>update-changelog</code> job runs it on every tag and commits the result to <code>main</code> as
-<code>chore(release): add changelog for vX.Y.Z</code>.</li>
+<code>update-changelog</code> job runs it on every tag, regenerates this manual's changelog page
+(<code>docs/changelog.html</code>) in the same commit to <code>main</code> as
+<code>chore(release): add changelog for vX.Y.Z</code>, and dispatches the Pages workflow
+(<code>workflow_dispatch</code> is exempt from the token anti-recursion rule) so the live
+manual updates within the same release run.</li>
 </ul>
 <p>PRs use the template in <code>.github/PULL_REQUEST_TEMPLATE.md</code> (the <code>make ci</code> / coverage / smoke
 checklist); issues use the bug-report and feature-request forms in <code>.github/ISSUE_TEMPLATE/</code>.</p>

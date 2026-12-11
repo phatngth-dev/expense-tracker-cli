@@ -441,8 +441,10 @@ Bug Fixes, Dependencies, Build & CI/CD, …). On every tag, the release workflow
 also maintains [`CHANGELOG.md`](CHANGELOG.md): it runs
 `make changelog VERSION=<version>`, which folds the Conventional Commits since
 the previous tag into a new `## [version]` section (clearing the
-`## [Unreleased]` staging notes), then commits the result to `main` as
-`chore(release): add changelog for v<version>`. That bot push uses
+`## [Unreleased]` staging notes), regenerates the manual's changelog page
+(`docs/changelog.html`) from it, then commits both files to `main` as
+`chore(release): add changelog for v<version>` and dispatches the Pages
+workflow so the live manual updates in the same run. That bot push uses
 `GITHUB_TOKEN`, which does not trigger workflows, so it costs no CI minutes.
 Preview a section locally with
 `python3 scripts/update-changelog.py --version <version> --dry-run`; the

@@ -17,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import html
 import re
 import subprocess
 import sys
@@ -90,6 +91,113 @@ def render_section(version: str, day: str, entries: dict[str, list[str]]) -> str
     return "\n".join(lines)
 
 
+PAGE_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — expense-cli manual</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">expense-cli <span>manual</span></a>
+  <nav>
+    <a href="getting-started.html">Getting started</a>
+    <a href="commands.html">Commands</a>
+    <a href="storage.html">Data, budgets &amp; export</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="development.html">Development &amp; CI/CD</a>
+    <a href="releases.html">Releases</a>
+    <a class="active" href="changelog.html">Changelog</a>
+  </nav>
+</header>
+<main>
+<h1>Changelog</h1>
+<p>All notable changes to <code>expense-cli</code> are documented here, following
+<a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> and
+<a href="https://semver.org">Semantic Versioning</a>. The source of truth is
+<a href="https://github.com/phatngth-dev/expense-tracker-cli/blob/main/CHANGELOG.md">CHANGELOG.md</a>
+in the repository; download assets and full per-version notes are on the
+<a href="releases.html">Releases page</a> and on
+<a href="https://github.com/phatngth-dev/expense-tracker-cli/releases">GitHub releases</a>.</p>
+<p>Entries are generated from Conventional Commit subjects
+(<code>make changelog VERSION=…</code>, run automatically by the release workflow on every
+tag). Work in progress is staged under <strong>Unreleased</strong> below. This page is
+regenerated from <code>CHANGELOG.md</code> by the same script.</p>
+__CONTENT__
+</main>
+<footer>expense-cli manual · <a href="https://github.com/phatngth-dev/expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>
+"""
+
+
+def inline_markup(text: str) -> str:
+    escaped = html.escape(text)
+    escaped = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', escaped)
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+
+
+def render_changelog_html(changelog_text: str) -> str:
+    """Render the markdown subset used in CHANGELOG.md to page body HTML."""
+    out: list[str] = []
+    in_list = False
+    started = False
+    paragraph: list[str] = []
+
+    def close_list() -> None:
+        nonlocal in_list
+        if in_list:
+            out.append("</ul>")
+            in_list = False
+
+    def flush_paragraph() -> None:
+        if paragraph:
+            out.append(f"<p>{inline_markup(' '.join(paragraph))}</p>")
+            paragraph.clear()
+
+    for raw in changelog_text.splitlines():
+        line = raw.strip()
+        heading = re.match(r"^##\s+\[([^\]]+)\](?:\s*-\s*(.+))?$", line)
+        if heading:
+            started = True
+            close_list()
+            flush_paragraph()
+            label, day = heading.groups()
+            suffix = f" — {html.escape(day)}" if day else ""
+            out += ["", f"<h2>[{html.escape(label)}]{suffix}</h2>"]
+        elif not started or re.match(r"^\[.+\]:\s*https?://", line):
+            continue
+        elif line.startswith("### "):
+            close_list()
+            flush_paragraph()
+            out += ["", f"<h3>{inline_markup(line[4:])}</h3>"]
+        elif line.startswith("- "):
+            flush_paragraph()
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            out.append(f"  <li>{inline_markup(line[2:])}</li>")
+        elif line:
+            close_list()
+            paragraph.append(line)
+        else:
+            close_list()
+            flush_paragraph()
+    close_list()
+    flush_paragraph()
+    return PAGE_TEMPLATE.replace("__CONTENT__", "\n".join(out).strip() + "\n")
+
+
+def write_changelog_html(changelog_path: Path, changelog_text: str) -> Path | None:
+    page = changelog_path.parent / "docs" / "changelog.html"
+    if not page.parent.is_dir():
+        return None
+    page.write_text(render_changelog_html(changelog_text))
+    return page
+
+
 def update_changelog(
     path: Path, version: str, day: str, repo: str, dry_run: bool
 ) -> str:
@@ -131,17 +239,29 @@ def update_changelog(
         text += f"[{version}]: https://github.com/{repo}/releases/tag/{tag}\n"
 
     path.write_text(text)
-    return f"{path}: added [{version}] section."
+    message = f"{path}: added [{version}] section."
+    page = write_changelog_html(path, text)
+    if page is not None:
+        message += f" Regenerated {page}."
+    return message
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", required=True, help="Release version, e.g. 0.2.0 or v0.2.0")
+    parser.add_argument("--version", help="Release version, e.g. 0.2.0 or v0.2.0 (not needed with --html-only)")
     parser.add_argument("--date", default=date.today().isoformat())
     parser.add_argument("--changelog", type=Path, default=Path("CHANGELOG.md"))
     parser.add_argument("--repo", default="phatngth-dev/expense-tracker-cli")
     parser.add_argument("--dry-run", action="store_true", help="Print the section instead of writing")
+    parser.add_argument("--html-only", action="store_true", help="Only regenerate docs/changelog.html from the existing changelog")
     args = parser.parse_args()
+
+    if args.html_only:
+        page = write_changelog_html(args.changelog, args.changelog.read_text())
+        print(f"Regenerated {page}." if page else "docs/changelog.html not found; skipped.")
+        return 0
+    if not args.version:
+        parser.error("--version is required unless --html-only is given")
 
     version = args.version.removeprefix("v")
     print(update_changelog(args.changelog, version, args.date, args.repo, args.dry_run))

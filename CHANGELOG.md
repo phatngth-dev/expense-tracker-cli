@@ -19,6 +19,7 @@ into its own section.
 - add issue, PR and release-note templates
 - run the windows-smoke job through Makefile targets
 - optimize workflows and Dependabot for the GitHub free tier; automate changelog updates on release
+- regenerate the manual changelog page and redeploy Pages automatically on release
 
 ## [0.1.0] - 2026-12-11
 
