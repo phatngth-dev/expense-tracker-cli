@@ -485,3 +485,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local expense data produced by running the CLI
+/expenses.json
+/expenses.csv

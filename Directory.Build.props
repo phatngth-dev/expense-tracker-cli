@@ -1,0 +1,17 @@
+<Project>
+
+  <PropertyGroup>
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
+    <Authors>phatngth-dev</Authors>
+    <Company>phatngth-dev</Company>
+    <Copyright>Copyright (c) 2026 phatngth-dev</Copyright>
+    <RepositoryUrl>https://github.com/phatngth-dev/expense-tracker-cli</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!-- Distributed as source and release binaries only; nothing is packed. -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>
