@@ -104,13 +104,21 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
 
-      # Windows runners have no guaranteed GNU Make/bash, so this job calls
-      # the same dotnet commands the Makefile wraps (see Makefile).
+      # Windows runners ship no GNU Make, so install it via Chocolatey and
+      # drive the same Makefile targets as the Ubuntu job. Make's SHELL is
+      # overridden to Git Bash because /bin/bash does not exist on Windows.
+      - name: Install GNU Make
+        shell: pwsh
+        run: choco install -y make --no-progress
+
       - name: Restore
-        run: dotnet restore expense-tracker-cli.slnx
+        shell: bash
+        run: make SHELL='C:/Program Files/Git/bin/bash.exe' restore
 
       - name: Build
-        run: dotnet build expense-tracker-cli.slnx -c Release --no-restore
+        shell: bash
+        run: make SHELL='C:/Program Files/Git/bin/bash.exe' build
 
       - name: Test
-        run: dotnet test expense-tracker-cli.slnx -c Release --no-build --no-restore
+        shell: bash
+        run: make SHELL='C:/Program Files/Git/bin/bash.exe' test

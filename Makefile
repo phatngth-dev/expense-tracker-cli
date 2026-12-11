@@ -10,10 +10,13 @@ SLN := expense-tracker-cli.slnx
 COVERAGE_DIR := artifacts/coverage
 COVERAGE_FILE := $(COVERAGE_DIR)/coverage.xml
 
-.PHONY: help restore format format-fix build run test coverage ci clean publish smoke docs
+.PHONY: help sdk-version restore format format-fix build run test coverage ci clean publish smoke docs
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
+
+sdk-version: ## Print the installed .NET SDK version
+	dotnet --version
 
 restore: ## Restore dotnet tools and NuGet packages
 	dotnet tool restore

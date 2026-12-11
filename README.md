@@ -70,8 +70,8 @@ make build CONFIG=Debug
 make test
 ```
 
-Coverage is collected with `dotnet-coverage` and enforced by
-`scripts/check-coverage.py` (both invoked by the Make target):
+Coverage is collected and enforced (90% line / 80% branch) by the Make
+target, which invokes `scripts/check-coverage.py`:
 
 ```bash
 make coverage   # writes artifacts/coverage/coverage.xml, enforces 90% line / 80% branch
@@ -404,7 +404,7 @@ Targets: `restore`, `format`, `format-fix`, `build`, `run` (`ARGS=...`),
 
 | Workflow | Trigger | What it does |
 | -------- | ------- | ------------ |
-| `CI` | Push or PR to `main`/`develop`/`dev`, manual dispatch | One Ubuntu job running the Makefile targets (`make restore/format/build/coverage`) with the 90/80 coverage gate and a coverage artifact. A Windows compatibility job (direct dotnet commands, since Windows runners have no guaranteed GNU Make) runs only on main pushes or manual dispatch. |
+| `CI` | Push or PR to `main`/`develop`/`dev`, manual dispatch | One Ubuntu job running the Makefile targets (`make restore/format/build/coverage`) with the 90/80 coverage gate and a coverage artifact. A Windows compatibility job runs the same Make targets (GNU Make installed via Chocolatey with a Git Bash shell) only on main pushes or manual dispatch. |
 | `Release` | Tag `v*.*.*` or manual dispatch | Verifies with `make restore/build/test`, publishes self-contained single-file binaries via `make publish` for `linux-x64`, `osx-arm64` and `win-x64`, generates `SHA256SUMS` and creates a GitHub release. |
 
 The pipelines are intentionally small to stay within free-tier GitHub Actions
