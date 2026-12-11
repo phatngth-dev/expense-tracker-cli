@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Releases — expense-cli manual</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">expense-cli <span>manual</span></a>
+  <nav>
+    <a href="getting-started.html">Getting started</a>
+    <a href="commands.html">Commands</a>
+    <a href="storage.html">Data, budgets &amp; export</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="development.html">Development &amp; CI/CD</a>
+    <a class="active" href="releases.html">Releases</a>
+    <a href="changelog.html">Changelog</a>
+  </nav>
+</header>
+<main>
+<h1>Releases</h1>
+<p>Releases are versioned with <a href="https://semver.org">Semantic Versioning</a>
+(<code>vX.Y.Z</code> tags) and published as self-contained, single-file binaries —
+no .NET runtime needed. Full release notes live on the
+<a href="https://github.com/phatngth-dev/expense-tracker-cli/releases">GitHub releases page</a>;
+this page summarises each version, what to download per platform, and how to verify it.
+For step-by-step instructions, see <a href="getting-started.html">Getting started</a>.</p>
+
+<h2>Current release — v0.1.0 (2026-12-11)</h2>
+<p>First release of <code>expense-cli</code>. Highlights:</p>
+<ul>
+  <li>Add, update, delete and list expenses (month/year/category filters); numeric IDs are never reused.</li>
+  <li>Summaries by month/year and category; monthly budgets with over-budget warnings.</li>
+  <li>CSV export; storage inspection commands; friendly validation/not-found/corrupted-JSON errors.</li>
+  <li>355 tests, 98.7% line / 93.3% branch coverage on the shipped assemblies.</li>
+</ul>
+<p><a href="https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.0">Full v0.1.0 release notes on GitHub →</a></p>
+
+<h2>Downloads (per platform)</h2>
+<table>
+<tr><th>Platform</th><th>Asset</th><th>Approx. size</th></tr>
+<tr><td>Linux x64</td><td><code>expense-cli-0.1.0-linux-x64.tar.gz</code></td><td>~35 MB</td></tr>
+<tr><td>macOS (Apple Silicon)</td><td><code>expense-cli-0.1.0-osx-arm64.tar.gz</code></td><td>~32 MB</td></tr>
+<tr><td>Windows x64</td><td><code>expense-cli-0.1.0-win-x64.zip</code></td><td>~35 MB</td></tr>
+</table>
+<p>Every release also ships <code>SHA256SUMS</code> with checksums for all assets.
+Always verify your download before running it:</p>
+<pre><code># Linux
+$ sha256sum -c SHA256SUMS
+
+# macOS
+$ shasum -a 256 -c SHA256SUMS
+
+# Windows (PowerShell) — compare the printed hash with the win-x64 line in SHA256SUMS
+&gt; (Get-FileHash .\expense-cli-0.1.0-win-x64.zip -Algorithm SHA256).Hash</code></pre>
+
+<h2>Upgrading</h2>
+<ul>
+  <li>Download the new asset, verify its checksum, extract it, and replace the old <code>expense-cli</code> binary.</li>
+  <li>Your data is untouched: expenses live in a separate <code>expenses.json</code> file
+  (see <a href="storage.html">Data, budgets &amp; export</a>), so upgrading never touches your history.</li>
+  <li>Minor/patch releases are drop-in replacements. Breaking changes, if any, are called out
+  in the release notes and in the <a href="changelog.html">changelog</a>.</li>
+</ul>
+
+<h2>How releases are made</h2>
+<p>Pushing a <code>v*.*.*</code> tag (or manual dispatch) runs
+<code>.github/workflows/release.yml</code>:</p>
+<ol>
+  <li><strong>Verify</strong> — <code>make restore/build/test</code> with the release version stamped into the assembly.</li>
+  <li><strong>Publish</strong> — self-contained single-file binaries via <code>make publish</code>
+  for <code>linux-x64</code>, <code>osx-arm64</code> and <code>win-x64</code>.</li>
+  <li><strong>Checksums</strong> — <code>SHA256SUMS</code> is generated over the archives.</li>
+  <li><strong>Release notes</strong> — auto-generated from Conventional Commit PR titles,
+  grouped by the label categories in <code>.github/release.yml</code>.</li>
+  <li><strong>Changelog</strong> — <code>make changelog</code> folds the commits since the previous
+  tag into <a href="changelog.html">CHANGELOG.md</a> and commits it to <code>main</code>.</li>
+</ol>
+<div class="callout">Binaries are distributed as GitHub release assets only — the project is
+<strong>not</strong> published to NuGet.org or GitHub Packages.</div>
+
+<h2>All versions</h2>
+<ul>
+  <li><a href="https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.0">v0.1.0 — 2026-12-11</a> (current)</li>
+</ul>
+<p>See the <a href="changelog.html">changelog</a> for a per-version change history.</p>
+</main>
+<footer>expense-cli manual · <a href="https://github.com/phatngth-dev/expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

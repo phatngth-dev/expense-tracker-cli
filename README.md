@@ -91,7 +91,10 @@ tests/
 
 The full manual lives in [`docs/`](docs/index.html) and is published to GitHub
 Pages from the `docs/` folder (see `.github/workflows/pages.yml`). Preview it
-locally with `make docs`, then open http://localhost:8000.
+locally with `make docs`, then open http://localhost:8000. The manual includes
+step-by-step install instructions ([Getting started](docs/getting-started.html)),
+a [Releases](docs/releases.html) page (assets, checksum verification, per-version
+notes), and a [Changelog](docs/changelog.html) page mirroring `CHANGELOG.md`.
 
 ## Publish an executable
 

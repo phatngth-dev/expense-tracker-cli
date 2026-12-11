@@ -15,6 +15,8 @@
     <a href="storage.html">Data, budgets &amp; export</a>
     <a href="architecture.html">Architecture</a>
     <a href="development.html">Development &amp; CI/CD</a>
+    <a href="releases.html">Releases</a>
+    <a href="changelog.html">Changelog</a>
   </nav>
 </header>
 <main>
@@ -26,23 +28,69 @@
   <li><strong>Build from source:</strong> the .NET 11 SDK (<code>make sdk-version</code> should report 11.x).</li>
 </ul>
 
-<h2>Option A — download a release binary</h2>
-<p>Every <code>v*.*.*</code> tag publishes self-contained single-file binaries for
-<code>linux-x64</code>, <code>osx-arm64</code> and <code>win-x64</code> on the
-<a href="https://github.com/phatngth-dev/expense-tracker-cli/releases">GitHub releases page</a>, with a
-<code>SHA256SUMS</code> file. Example (Linux):</p>
-<pre><code>$ tar -xzf expense-cli-0.1.0-linux-x64.tar.gz
+<h2>Option A — download a release binary (recommended)</h2>
+<p>Every <code>v*.*.*</code> tag publishes self-contained single-file binaries on the
+<a href="https://github.com/phatngth-dev/expense-tracker-cli/releases">GitHub releases page</a>
+(see <a href="releases.html">Releases</a> for per-version notes). No .NET runtime is needed.
+Follow these four steps:</p>
+
+<h3>1. Download the asset for your platform</h3>
+<table>
+<tr><th>Platform</th><th>Download</th></tr>
+<tr><td>Linux x64</td><td><code>expense-cli-0.1.0-linux-x64.tar.gz</code></td></tr>
+<tr><td>macOS (Apple Silicon)</td><td><code>expense-cli-0.1.0-osx-arm64.tar.gz</code></td></tr>
+<tr><td>Windows x64</td><td><code>expense-cli-0.1.0-win-x64.zip</code></td></tr>
+</table>
+<p>Download that file <strong>and</strong> <code>SHA256SUMS</code> from the same release into the same folder.</p>
+
+<h3>2. Verify the checksum</h3>
+<pre><code># Linux
+$ sha256sum -c SHA256SUMS
+
+# macOS
+$ shasum -a 256 -c SHA256SUMS</code></pre>
+<p>Windows (PowerShell) — compare the printed hash with the win-x64 line in <code>SHA256SUMS</code>:</p>
+<pre><code>&gt; (Get-FileHash .\expense-cli-0.1.0-win-x64.zip -Algorithm SHA256).Hash</code></pre>
+<p>Continue only if the checksum matches (<code>OK</code> on Linux/macOS).</p>
+
+<h3>3. Extract and run</h3>
+<pre><code># Linux / macOS
+$ tar -xzf expense-cli-0.1.0-linux-x64.tar.gz
+$ chmod +x expense-cli
 $ ./expense-cli --version</code></pre>
+<pre><code># Windows (PowerShell)
+&gt; Expand-Archive .\expense-cli-0.1.0-win-x64.zip -DestinationPath .
+&gt; .\expense-cli.exe --version</code></pre>
+<div class="callout"><strong>macOS:</strong> if Gatekeeper blocks the downloaded binary ("cannot be opened"),
+remove its quarantine flag — only for a copy whose checksum you verified in step 2:
+<code>xattr -d com.apple.quarantine expense-cli</code>.<br>
+<strong>Windows:</strong> release binaries are unsigned, so SmartScreen may warn on first run;
+choose <em>More info → Run anyway</em> after verifying the checksum.</div>
+
+<h3>4. (Optional) put <code>expense-cli</code> on your PATH</h3>
+<pre><code># Linux / macOS example
+$ mkdir -p ~/.local/bin &amp;&amp; cp expense-cli ~/.local/bin/
+$ expense-cli --version</code></pre>
+<p>On Windows, add the folder containing <code>expense-cli.exe</code> to your user
+<code>PATH</code> (Settings → Environment Variables), or simply run it from its folder.</p>
 <div class="callout">The project is distributed as source and release binaries only. It is
 <strong>not</strong> published to NuGet.org or GitHub Packages, and there is no package-publishing workflow.</div>
 
 <h2>Option B — build from source</h2>
+<p>Prerequisites: <code>git</code>, GNU <code>make</code>, and the .NET 11 SDK
+(<code>make sdk-version</code> should report 11.x). The <code>Makefile</code> is the sole
+task runner:</p>
 <pre><code>$ git clone https://github.com/phatngth-dev/expense-tracker-cli.git
 $ cd expense-tracker-cli
+$ make restore
 $ make build
 $ ./src/ExpenseTracker.Cli/bin/Release/net11.0/expense-cli --version   # expense-cli.exe on Windows</code></pre>
+<p>Or run straight from source without installing anything:</p>
+<pre><code>$ make run ARGS='add --description "Lunch" --amount 20'</code></pre>
 
 <h2>Your first commands</h2>
+<p>The examples below assume <code>expense-cli</code> is on your <code>PATH</code>
+(step 4 above); otherwise prefix each command with <code>./</code> (or <code>.\</code> on Windows).</p>
 <pre><code>$ expense-cli add --description "Lunch" --amount 20 --category Food --date 2026-08-06
 <span class="ok">[SUCCESS]</span> Expense added successfully (ID: 1).
 $ expense-cli list
@@ -64,6 +112,8 @@ Set the <code>EXPENSETRACKER_DATA_FILE</code> environment variable to use anothe
 <ul>
   <li><a href="commands.html">Commands reference</a> — all commands and options.</li>
   <li><a href="storage.html">Data, budgets &amp; export</a> — budgets, CSV export and the JSON format.</li>
+  <li><a href="releases.html">Releases</a> — download assets, checksum verification and per-version notes.</li>
+  <li><a href="changelog.html">Changelog</a> — what changed in each version.</li>
 </ul>
 </main>
 <footer>expense-cli manual · <a href="https://github.com/phatngth-dev/expense-tracker-cli">source on GitHub</a></footer>
