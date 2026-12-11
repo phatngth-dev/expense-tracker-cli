@@ -21,14 +21,14 @@ changelog:
       labels:
         - test
         - tests
+    - title: Dependencies
+      labels:
+        - dependencies
     - title: Build & CI/CD
       labels:
         - ci
         - build
         - github-actions
-    - title: Dependencies
-      labels:
-        - dependencies
     - title: Other Changes
       labels:
         - "*"
