@@ -12,22 +12,18 @@
 Run the same checks as CI before opening a pull request:
 
 ```bash
-make ci          # or: just ci
+make ci
 ```
 
-`make` (Makefile) and `just` (justfile) run identical targets: `restore`,
-`format`, `build`, `test`, `coverage`, `clean`. CI uses the Make targets.
+The `Makefile` is the sole task runner: `restore`, `format`, `format-fix`,
+`build`, `run`, `test`, `coverage`, `ci`, `clean`, `publish`, `smoke`, `docs`.
+CI uses the same Make targets, so local and CI commands cannot drift.
 
 Coverage is enforced at 90% line / 80% branch for the application and CLI
-assemblies (`make coverage` / `just coverage`):
+assemblies:
 
 ```bash
-dotnet coverage collect \
-  "dotnet test expense-tracker-cli.slnx -c Release --no-build --no-restore" \
-  -s coverage.runsettings \
-  -o artifacts/coverage/coverage.xml \
-  -f cobertura
-python3 scripts/check-coverage.py artifacts/coverage/coverage.xml --line 90 --branch 80
+make coverage   # writes artifacts/coverage/coverage.xml, enforces the gate
 ```
 
 ## Commit style

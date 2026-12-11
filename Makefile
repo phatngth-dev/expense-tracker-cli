@@ -1,15 +1,16 @@
-# Task runner (GNU Make). Mirrors justfile - keep the two in sync.
-# Usage: make <target> [CONFIG=Release] [VERSION=0.1.0] [RID=linux-x64]
+# Task runner (GNU Make) - the sole task runner for local dev and CI.
+# Usage: make <target> [CONFIG=Release] [VERSION=0.1.0] [RID=linux-x64] [ARGS="..."]
 
 SHELL := /bin/bash
 CONFIG ?= Release
 VERSION ?= 0.1.0
 RID ?= linux-x64
+ARGS ?=
 SLN := expense-tracker-cli.slnx
 COVERAGE_DIR := artifacts/coverage
 COVERAGE_FILE := $(COVERAGE_DIR)/coverage.xml
 
-.PHONY: help restore format format-fix build test coverage ci clean publish smoke docs
+.PHONY: help restore format format-fix build run test coverage ci clean publish smoke docs
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -27,7 +28,10 @@ format-fix: ## Apply formatting in place
 build: ## Build Release (VERSION stamps the assembly)
 	dotnet build $(SLN) -c $(CONFIG) --no-restore -p:Version=$(VERSION)
 
-test: ## Run the test suite without rebuilding
+run: ## Run CLI from source (ARGS='add --description Lunch --amount 20')
+	dotnet run --project src/ExpenseTracker.Cli -c $(CONFIG) -- $(ARGS)
+
+test: build ## Build, then run the test suite
 	dotnet test $(SLN) -c $(CONFIG) --no-build --no-restore
 
 coverage: ## Run tests under coverage and enforce 90% line / 80% branch
@@ -67,7 +71,7 @@ smoke: build ## End-to-end CLI smoke test against a temporary data file (Unix sh
 	tmp=$$(mktemp -d); \
 	trap 'rm -rf "$$tmp"' EXIT; \
 	export EXPENSETRACKER_DATA_FILE="$$tmp/expenses.json"; \
-	cli="dotnet src/ExpenseTracker.Cli/bin/$(CONFIG)/net11.0/expense-cli.dll"; \
+	cli="./src/ExpenseTracker.Cli/bin/$(CONFIG)/net11.0/expense-cli"; \
 	$$cli add --description Lunch --amount 20 --category Food --date 2026-08-06; \
 	$$cli add --description Book --amount 10 --category Education --date 2026-08-10; \
 	$$cli summary --month 8 | grep -F 'Total expenses for August: $$30'; \

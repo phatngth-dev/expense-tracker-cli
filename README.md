@@ -47,39 +47,34 @@ configured.
 ## Build
 
 ```bash
-dotnet restore expense-tracker-cli.slnx
-dotnet build expense-tracker-cli.slnx
+make restore
+make build
 ```
 
 Run from source:
 
 ```bash
-dotnet run --project src/ExpenseTracker.Cli -- add --description "Lunch" --amount 20
+make run ARGS='add --description "Lunch" --amount 20'
 ```
 
 Run the built executable:
 
 ```bash
-dotnet src/ExpenseTracker.Cli/bin/Debug/net11.0/expense-cli.dll help
+make build CONFIG=Debug
+./src/ExpenseTracker.Cli/bin/Debug/net11.0/expense-cli help   # expense-cli.exe on Windows
 ```
 
 ## Test
 
 ```bash
-dotnet tool restore
-dotnet test expense-tracker-cli.slnx
+make test
 ```
 
 Coverage is collected with `dotnet-coverage` and enforced by
-`scripts/check-coverage.py`:
+`scripts/check-coverage.py` (both invoked by the Make target):
 
 ```bash
-dotnet coverage collect \
-  "dotnet test expense-tracker-cli.slnx -c Release --no-build --no-restore" \
-  -s coverage.runsettings \
-  -o artifacts/coverage/coverage.xml \
-  -f cobertura
-python3 scripts/check-coverage.py artifacts/coverage/coverage.xml --line 90 --branch 80
+make coverage   # writes artifacts/coverage/coverage.xml, enforces 90% line / 80% branch
 ```
 
 The repository opts in to the Microsoft Testing Platform runner through
@@ -96,27 +91,16 @@ tests/
 
 The full manual lives in [`docs/`](docs/index.html) and is published to GitHub
 Pages from the `docs/` folder (see `.github/workflows/pages.yml`). Preview it
-locally with `make docs` or `just docs`, then open http://localhost:8000.
+locally with `make docs`, then open http://localhost:8000.
 
 ## Publish an executable
 
-Framework-dependent publish:
+Self-contained single-file publish (Linux x64 example; output in
+`staging/linux-x64/`):
 
 ```bash
-dotnet publish src/ExpenseTracker.Cli/ExpenseTracker.Cli.csproj -c Release -o publish
-./publish/expense-cli help
-```
-
-Self-contained single-file publish (Linux x64 example):
-
-```bash
-dotnet publish src/ExpenseTracker.Cli/ExpenseTracker.Cli.csproj \
-  -c Release \
-  -r linux-x64 \
-  --self-contained true \
-  -p:PublishSingleFile=true \
-  -o publish/linux-x64
-./publish/linux-x64/expense-cli help
+make publish RID=linux-x64
+./staging/linux-x64/expense-cli help
 ```
 
 The published executable is named `expense-cli`.
@@ -404,24 +388,23 @@ unexpected failures are surfaced at the process boundary.
 
 ### Task runner
 
-`Makefile` (POSIX/CI) and `justfile` (cross-platform) expose the same tasks;
-CI calls the Make targets so local and CI commands cannot drift:
+`Makefile` is the sole task runner; CI calls the same Make targets so local
+and CI commands cannot drift:
 
 ```bash
 make ci        # restore + format check + build + tests with coverage gate
 make smoke     # end-to-end CLI smoke test (Unix shells)
-just ci        # same pipeline via just
-just --list    # list recipes
+make help      # list all targets
 ```
 
-Targets: `restore`, `format`, `format-fix`, `build`, `test`, `coverage`,
-`ci`, `clean`, `publish` (`RID=... VERSION=...`), `smoke` (Make only).
+Targets: `restore`, `format`, `format-fix`, `build`, `run` (`ARGS=...`),
+`test`, `coverage`, `ci`, `clean`, `publish` (`RID=... VERSION=...`), `smoke`.
 
 ## CI/CD
 
 | Workflow | Trigger | What it does |
 | -------- | ------- | ------------ |
-| `CI` | Push or PR to `main`/`develop`, manual dispatch | One Ubuntu job running the Makefile targets (`make restore/format/build/coverage`) with the 90/80 coverage gate and a coverage artifact. A Windows compatibility job (direct dotnet commands) runs only on main pushes or manual dispatch. |
+| `CI` | Push or PR to `main`/`develop`/`dev`, manual dispatch | One Ubuntu job running the Makefile targets (`make restore/format/build/coverage`) with the 90/80 coverage gate and a coverage artifact. A Windows compatibility job (direct dotnet commands, since Windows runners have no guaranteed GNU Make) runs only on main pushes or manual dispatch. |
 | `Release` | Tag `v*.*.*` or manual dispatch | Verifies with `make restore/build/test`, publishes self-contained single-file binaries via `make publish` for `linux-x64`, `osx-arm64` and `win-x64`, generates `SHA256SUMS` and creates a GitHub release. |
 
 The pipelines are intentionally small to stay within free-tier GitHub Actions

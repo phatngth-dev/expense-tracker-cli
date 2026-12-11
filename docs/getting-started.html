@@ -39,8 +39,8 @@ $ ./expense-cli --version</code></pre>
 <h2>Option B — build from source</h2>
 <pre><code>$ git clone https://github.com/phatngth-dev/expense-tracker-cli.git
 $ cd expense-tracker-cli
-$ make build            # or: just build
-$ dotnet src/ExpenseTracker.Cli/bin/Release/net11.0/expense-cli.dll --version</code></pre>
+$ make build
+$ ./src/ExpenseTracker.Cli/bin/Release/net11.0/expense-cli --version   # expense-cli.exe on Windows</code></pre>
 
 <h2>Your first commands</h2>
 <pre><code>$ expense-cli add --description "Lunch" --amount 20 --category Food --date 2026-08-06

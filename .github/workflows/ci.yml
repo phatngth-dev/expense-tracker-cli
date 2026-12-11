@@ -56,8 +56,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
 
-      # All build/test steps go through the Makefile (mirrored by justfile),
-      # so local and CI commands cannot drift apart.
+      # All build/test steps go through the Makefile, so local and CI
+      # commands cannot drift apart. Makefile is the sole task runner.
       - name: Restore tools and packages
         run: make restore
 
@@ -104,8 +104,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
 
-      # Windows runners have no guaranteed GNU Make, so this job calls the
-      # same dotnet commands directly (see Makefile / justfile).
+      # Windows runners have no guaranteed GNU Make/bash, so this job calls
+      # the same dotnet commands the Makefile wraps (see Makefile).
       - name: Restore
         run: dotnet restore expense-tracker-cli.slnx
 
