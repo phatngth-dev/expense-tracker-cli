@@ -34,13 +34,25 @@ tag). Work in progress is staged under <strong>Unreleased</strong> below. This p
 regenerated from <code>CHANGELOG.md</code> by the same script.</p>
 <h2>[Unreleased]</h2>
 
+<h2>[0.1.1] — 2026-12-11</h2>
+
+<h3>Refactoring</h3>
+<ul>
+  <li>standardize on Makefile as sole task runner (8473410)</li>
+</ul>
+
+<h3>Documentation</h3>
+<ul>
+  <li>add releases and changelog pages, clarify install (799142a)</li>
+  <li>add automated changelog and free-tier presentation (b643c69)</li>
+</ul>
+
 <h3>Build &amp; CI/CD</h3>
 <ul>
-  <li>standardize Makefile as the sole task runner; remove justfile</li>
-  <li>add issue, PR and release-note templates</li>
-  <li>run the windows-smoke job through Makefile targets</li>
-  <li>optimize workflows and Dependabot for the GitHub free tier; automate changelog updates on release</li>
-  <li>regenerate the manual changelog page and redeploy Pages automatically on release</li>
+  <li>regenerate manual changelog page and redeploy Pages on release (75b6eac)</li>
+  <li>optimize workflows and Dependabot for free tier (2b3f7bf)</li>
+  <li>run windows-smoke through Makefile targets (7c001e3)</li>
+  <li>add issue, PR and release note templates (ca96993)</li>
 </ul>
 
 <h2>[0.1.0] — 2026-12-11</h2>

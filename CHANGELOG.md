@@ -13,13 +13,23 @@ into its own section.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+### Refactoring
+
+- standardize on Makefile as sole task runner (8473410)
+
+### Documentation
+
+- add releases and changelog pages, clarify install (799142a)
+- add automated changelog and free-tier presentation (b643c69)
+
 ### Build & CI/CD
 
-- standardize Makefile as the sole task runner; remove justfile
-- add issue, PR and release-note templates
-- run the windows-smoke job through Makefile targets
-- optimize workflows and Dependabot for the GitHub free tier; automate changelog updates on release
-- regenerate the manual changelog page and redeploy Pages automatically on release
+- regenerate manual changelog page and redeploy Pages on release (75b6eac)
+- optimize workflows and Dependabot for free tier (2b3f7bf)
+- run windows-smoke through Makefile targets (7c001e3)
+- add issue, PR and release note templates (ca96993)
 
 ## [0.1.0] - 2026-12-11
 
@@ -50,5 +60,6 @@ for install instructions and checksums.
 - static HTML manual in `docs/`, published to GitHub Pages
 - CONTRIBUTING guide with Conventional Commits style
 
-[Unreleased]: https://github.com/phatngth-dev/expense-tracker-cli/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.0
+[Unreleased]: https://github.com/phatngth-dev/expense-tracker-cli/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/phatngth-dev/expense-tracker-cli/compare/v0.1.0...v0.1.1
