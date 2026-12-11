@@ -37,9 +37,9 @@ Follow these four steps:</p>
 <h3>1. Download the asset for your platform</h3>
 <table>
 <tr><th>Platform</th><th>Download</th></tr>
-<tr><td>Linux x64</td><td><code>expense-cli-0.1.0-linux-x64.tar.gz</code></td></tr>
-<tr><td>macOS (Apple Silicon)</td><td><code>expense-cli-0.1.0-osx-arm64.tar.gz</code></td></tr>
-<tr><td>Windows x64</td><td><code>expense-cli-0.1.0-win-x64.zip</code></td></tr>
+<tr><td>Linux x64</td><td><code>expense-cli-0.1.2-linux-x64.tar.gz</code></td></tr>
+<tr><td>macOS (Apple Silicon)</td><td><code>expense-cli-0.1.2-osx-arm64.tar.gz</code></td></tr>
+<tr><td>Windows x64</td><td><code>expense-cli-0.1.2-win-x64.zip</code></td></tr>
 </table>
 <p>Download that file <strong>and</strong> <code>SHA256SUMS</code> from the same release into the same folder.</p>
 
@@ -50,16 +50,16 @@ $ sha256sum -c SHA256SUMS
 # macOS
 $ shasum -a 256 -c SHA256SUMS</code></pre>
 <p>Windows (PowerShell) — compare the printed hash with the win-x64 line in <code>SHA256SUMS</code>:</p>
-<pre><code>&gt; (Get-FileHash .\expense-cli-0.1.0-win-x64.zip -Algorithm SHA256).Hash</code></pre>
+<pre><code>&gt; (Get-FileHash .\expense-cli-0.1.2-win-x64.zip -Algorithm SHA256).Hash</code></pre>
 <p>Continue only if the checksum matches (<code>OK</code> on Linux/macOS).</p>
 
 <h3>3. Extract and run</h3>
 <pre><code># Linux / macOS
-$ tar -xzf expense-cli-0.1.0-linux-x64.tar.gz
+$ tar -xzf expense-cli-0.1.2-linux-x64.tar.gz
 $ chmod +x expense-cli
 $ ./expense-cli --version</code></pre>
 <pre><code># Windows (PowerShell)
-&gt; Expand-Archive .\expense-cli-0.1.0-win-x64.zip -DestinationPath .
+&gt; Expand-Archive .\expense-cli-0.1.2-win-x64.zip -DestinationPath .
 &gt; .\expense-cli.exe --version</code></pre>
 <div class="callout"><strong>macOS:</strong> if Gatekeeper blocks the downloaded binary ("cannot be opened"),
 remove its quarantine flag — only for a copy whose checksum you verified in step 2:

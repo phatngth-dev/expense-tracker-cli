@@ -28,22 +28,25 @@ no .NET runtime needed. Full release notes live on the
 this page summarises each version, what to download per platform, and how to verify it.
 For step-by-step instructions, see <a href="getting-started.html">Getting started</a>.</p>
 
-<h2>Current release — v0.1.0 (2026-12-11)</h2>
-<p>First release of <code>expense-cli</code>. Highlights:</p>
+<h2>Current release — v0.1.2 (2026-12-11)</h2>
+<p>Patch release with no functional changes since v0.1.1 (only the automated
+changelog update); binaries differ only by version stamp. v0.1.1 was likewise a
+patch (Makefile-only task running, free-tier CI tuning, Dependabot grouping,
+automated changelog, manual improvements). The feature set, introduced in v0.1.0:</p>
 <ul>
   <li>Add, update, delete and list expenses (month/year/category filters); numeric IDs are never reused.</li>
   <li>Summaries by month/year and category; monthly budgets with over-budget warnings.</li>
   <li>CSV export; storage inspection commands; friendly validation/not-found/corrupted-JSON errors.</li>
   <li>355 tests, 98.7% line / 93.3% branch coverage on the shipped assemblies.</li>
 </ul>
-<p><a href="https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.0">Full v0.1.0 release notes on GitHub →</a></p>
+<p><a href="https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.2">Full v0.1.2 release notes on GitHub →</a></p>
 
 <h2>Downloads (per platform)</h2>
 <table>
 <tr><th>Platform</th><th>Asset</th><th>Approx. size</th></tr>
-<tr><td>Linux x64</td><td><code>expense-cli-0.1.0-linux-x64.tar.gz</code></td><td>~35 MB</td></tr>
-<tr><td>macOS (Apple Silicon)</td><td><code>expense-cli-0.1.0-osx-arm64.tar.gz</code></td><td>~32 MB</td></tr>
-<tr><td>Windows x64</td><td><code>expense-cli-0.1.0-win-x64.zip</code></td><td>~35 MB</td></tr>
+<tr><td>Linux x64</td><td><code>expense-cli-0.1.2-linux-x64.tar.gz</code></td><td>~35 MB</td></tr>
+<tr><td>macOS (Apple Silicon)</td><td><code>expense-cli-0.1.2-osx-arm64.tar.gz</code></td><td>~32 MB</td></tr>
+<tr><td>Windows x64</td><td><code>expense-cli-0.1.2-win-x64.zip</code></td><td>~35 MB</td></tr>
 </table>
 <p>Every release also ships <code>SHA256SUMS</code> with checksums for all assets.
 Always verify your download before running it:</p>
@@ -54,7 +57,7 @@ $ sha256sum -c SHA256SUMS
 $ shasum -a 256 -c SHA256SUMS
 
 # Windows (PowerShell) — compare the printed hash with the win-x64 line in SHA256SUMS
-&gt; (Get-FileHash .\expense-cli-0.1.0-win-x64.zip -Algorithm SHA256).Hash</code></pre>
+&gt; (Get-FileHash .\expense-cli-0.1.2-win-x64.zip -Algorithm SHA256).Hash</code></pre>
 
 <h2>Upgrading</h2>
 <ul>
@@ -83,7 +86,9 @@ $ shasum -a 256 -c SHA256SUMS
 
 <h2>All versions</h2>
 <ul>
-  <li><a href="https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.0">v0.1.0 — 2026-12-11</a> (current)</li>
+  <li><a href="https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.2">v0.1.2 — 2026-12-11</a> (current)</li>
+  <li><a href="https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.1">v0.1.1 — 2026-12-11</a></li>
+  <li><a href="https://github.com/phatngth-dev/expense-tracker-cli/releases/tag/v0.1.0">v0.1.0 — 2026-12-11</a></li>
 </ul>
 <p>See the <a href="changelog.html">changelog</a> for a per-version change history.</p>
 </main>
