@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture — expense-cli manual</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">expense-cli <span>manual</span></a>
+  <nav>
+    <a href="getting-started.html">Getting started</a>
+    <a href="commands.html">Commands</a>
+    <a href="storage.html">Data, budgets &amp; export</a>
+    <a class="active" href="architecture.html">Architecture</a>
+    <a href="development.html">Development &amp; CI/CD</a>
+  </nav>
+</header>
+<main>
+<h1>Architecture</h1>
+<p>The codebase has two projects and a vertical-slice layout. The domain model lives inside the
+application project under <code>Domain/</code>, grouped by resource.</p>
+<pre><code>src/
+  ExpenseTracker.Application/            Business logic, domain and persistence
+    Domain/Expenses/                     Expense, constraints, errors, validation,
+                                         messages, logger, filter, IExpenseRepository
+    Domain/Budgets/                      Budget equivalents + IBudgetRepository
+    Domain/Common/                       CalendarErrors/CalendarValidation (shared)
+    Common/                              Neutral shared: RequestErrors, MessageFormatter,
+                                         SummaryMessages, OutputLabels
+    Features/Expenses|Budgets|Exports/   One handler slice per operation
+    Infrastructure/Persistence/          JsonExpenseRepository (partial files) + StorageErrors
+    Abstractions/                        IExpenseTrackerRepository (composed facade)
+  ExpenseTracker.Cli/                    Presentation only: commands, formatting, parsing</code></pre>
+
+<h2>Layers</h2>
+<table>
+<tr><th>Layer</th><th>Responsibility</th></tr>
+<tr><td><code>Domain/Expenses</code>, <code>Domain/Budgets</code></td><td>Entities, numeric constraints, and per-resource errors/validation/messages/loggers next to the entity they describe. Calendar rules shared by both live in <code>Domain/Common</code>.</td></tr>
+<tr><td><code>Features/*</code></td><td>Vertical slices — one handler per operation (add/list/update/delete/summary/export/budget). Handlers return <code>ErrorOr&lt;T&gt;</code> instead of throwing for expected failures.</td></tr>
+<tr><td><code>Infrastructure</code></td><td>JSON persistence (<code>JsonExpenseRepository</code>, split into Core/Expenses/Budgets/Persistence partials), storage-path resolution, and <code>StorageErrors</code>.</td></tr>
+<tr><td><code>ExpenseTracker.Cli</code></td><td>Parsing, prompts, rendering and exit codes only. It composes handlers and prints their results; no business rules.</td></tr>
+</table>
+<p>Repository contracts are split per resource — handlers depend on <code>IExpenseRepository</code> or
+<code>IBudgetRepository</code> only; a composed <code>IExpenseTrackerRepository</code> facade (plus the data-file
+path) exists for storage-wide concerns. One <code>JsonExpenseRepository</code> instance backs all three contracts.</p>
+
+<h2>Style: switch expressions &amp; railway pipelines</h2>
+<p>Validation and formatting use C# <em>switch expressions</em> instead of <code>if</code>/<code>else</code> chains,
+and handlers compose <code>ErrorOr</code> results railway-style (<code>Then</code> / <code>ThenAsync</code> /
+<code>ThenDo</code> / <code>ElseDo</code> / <code>Match</code>) so the happy path reads top-to-bottom and failures
+short-circuit:</p>
+<pre><code>return ValidateRequest(request)
+    .Then(_ =&gt; CreateExpense(request))
+    .ThenAsync(expense =&gt; _repository.AddAsync(expense, cancellationToken))
+    .ThenDo(expense =&gt; _logger.LogExpenseCreationSuccess(expense.Id, expense.Amount))
+    .ElseDo(errors =&gt; _logger.LogExpenseCreationFailure(...));</code></pre>
+
+<h2>Error codes</h2>
+<p>Every expected failure is an ErrorOr error carrying a dotted-segment <code>code</code> and a human-readable
+<code>description</code>, declared next to its owning resource, for example:</p>
+<pre><code>expense.description.length · expense.amount.positive · expense.month.invalid
+budget.amount.maximum     · budget.not-found        · expense.not-found
+storage.expense.amount    · storage.budget.duplicate · request.required (neutral, in Common)</code></pre>
+<p>Shared request-shape errors live in <code>Common/Errors/RequestErrors</code> with the neutral code
+<code>request.required</code>; storage-document rejections live with the persistence layer as
+<code>StorageErrors</code>.</p>
+
+<h2>Tests &amp; coverage</h2>
+<p>Three test projects cover the code: unit tests (handlers, validation, errors, filters), CLI tests
+(routing, parsing, formatting, exit codes) and integration tests (JSON repository, DI graph, end-to-end
+workflows), using xUnit v3 features such as <code>[Theory]</code>, <code>[MemberData]</code> and
+<code>[ClassData]</code>. Coverage is enforced at <strong>90% line / 80% branch</strong> on the shipped assemblies —
+see <a href="development.html">Development &amp; CI/CD</a>.</p>
+</main>
+<footer>expense-cli manual · <a href="https://github.com/phatngth-dev/expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started — expense-cli manual</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">expense-cli <span>manual</span></a>
+  <nav>
+    <a class="active" href="getting-started.html">Getting started</a>
+    <a href="commands.html">Commands</a>
+    <a href="storage.html">Data, budgets &amp; export</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="development.html">Development &amp; CI/CD</a>
+  </nav>
+</header>
+<main>
+<h1>Getting started</h1>
+
+<h2>Requirements</h2>
+<ul>
+  <li><strong>Release binary:</strong> none — the published binaries are self-contained.</li>
+  <li><strong>Build from source:</strong> the .NET 11 SDK (<code>dotnet --version</code> should report 11.x).</li>
+</ul>
+
+<h2>Option A — download a release binary</h2>
+<p>Every <code>v*.*.*</code> tag publishes self-contained single-file binaries for
+<code>linux-x64</code>, <code>osx-arm64</code> and <code>win-x64</code> on the
+<a href="https://github.com/phatngth-dev/expense-tracker-cli/releases">GitHub releases page</a>, with a
+<code>SHA256SUMS</code> file. Example (Linux):</p>
+<pre><code>$ tar -xzf expense-cli-0.1.0-linux-x64.tar.gz
+$ ./expense-cli --version</code></pre>
+<div class="callout">The project is distributed as source and release binaries only. It is
+<strong>not</strong> published to NuGet.org or GitHub Packages, and there is no package-publishing workflow.</div>
+
+<h2>Option B — build from source</h2>
+<pre><code>$ git clone https://github.com/phatngth-dev/expense-tracker-cli.git
+$ cd expense-tracker-cli
+$ make build            # or: just build
+$ dotnet src/ExpenseTracker.Cli/bin/Release/net11.0/expense-cli.dll --version</code></pre>
+
+<h2>Your first commands</h2>
+<pre><code>$ expense-cli add --description "Lunch" --amount 20 --category Food --date 2026-08-06
+<span class="ok">[SUCCESS]</span> Expense added successfully (ID: 1).
+$ expense-cli list
+ID    DATE        DESCRIPTION                   CATEGORY                AMOUNT
+----  ----------  ----------------------------  ----------------  ------------
+1     2026-08-06  Lunch                         Food                       $20
+$ expense-cli summary
+Total expenses: $20
+Expense count: 1
+Totals by category:
+  Food                        $20</code></pre>
+
+<h2>Where is my data?</h2>
+<p>By default, expenses are stored in <code>expenses.json</code> in the current working directory.
+Set the <code>EXPENSETRACKER_DATA_FILE</code> environment variable to use another file (a leading
+<code>~</code> expands to your home directory). See <a href="storage.html">Data, budgets &amp; export</a>.</p>
+
+<h2>Next steps</h2>
+<ul>
+  <li><a href="commands.html">Commands reference</a> — all commands and options.</li>
+  <li><a href="storage.html">Data, budgets &amp; export</a> — budgets, CSV export and the JSON format.</li>
+</ul>
+</main>
+<footer>expense-cli manual · <a href="https://github.com/phatngth-dev/expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

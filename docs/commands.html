@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands reference — expense-cli manual</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">expense-cli <span>manual</span></a>
+  <nav>
+    <a href="getting-started.html">Getting started</a>
+    <a class="active" href="commands.html">Commands</a>
+    <a href="storage.html">Data, budgets &amp; export</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="development.html">Development &amp; CI/CD</a>
+  </nav>
+</header>
+<main>
+<h1>Commands reference</h1>
+<p>Run <code>expense-cli help</code>, <code>expense-cli --help</code> or bare <code>expense-cli</code> for the built-in usage banner.</p>
+
+<h2>Expenses</h2>
+<table>
+<tr><th>Command</th><th>Options</th><th>Description</th></tr>
+<tr><td><code>add</code></td><td><code>--description &lt;text&gt;</code> (required), <code>--amount &lt;n&gt;</code> (required), <code>--category &lt;name&gt;</code>, <code>--date yyyy-MM-dd</code></td><td>Add an expense. Category defaults to <code>general</code>, date defaults to today.</td></tr>
+<tr><td><code>list</code></td><td><code>--month 1-12</code>, <code>--year yyyy</code>, <code>--category &lt;name&gt;</code></td><td>List expenses, optionally filtered (category match is case-insensitive).</td></tr>
+<tr><td><code>update</code></td><td><code>--id &lt;n&gt;</code> (required) plus any of <code>--description</code>, <code>--amount</code>, <code>--category</code>, <code>--date</code></td><td>Update at least one field of an expense.</td></tr>
+<tr><td><code>delete</code></td><td><code>--id &lt;n&gt;</code> (required)</td><td>Delete an expense by numeric ID.</td></tr>
+<tr><td><code>summary</code></td><td><code>--month 1-12</code>, <code>--year yyyy</code></td><td>Total and count, grouped by category. With <code>--month</code> (and no year) the current year is used.</td></tr>
+<tr><td><code>export</code></td><td><code>--output &lt;path&gt;</code>, <code>--month</code>, <code>--year</code>, <code>--category</code></td><td>Write expenses as CSV (default file <code>expenses.csv</code>).</td></tr>
+</table>
+<pre><code>$ expense-cli update --id 1 --amount 25 --category Dining
+<span class="ok">[SUCCESS]</span> Expense 1 updated.
+$ expense-cli delete --id 1
+<span class="ok">[SUCCESS]</span> Expense deleted successfully (ID: 1).
+$ expense-cli summary --month 8
+Total expenses for August: $20
+Expense count: 1</code></pre>
+
+<h2>Budgets</h2>
+<table>
+<tr><th>Command</th><th>Options</th><th>Description</th></tr>
+<tr><td><code>budget set</code></td><td><code>--month 1-12</code> (required), <code>--year yyyy</code>, <code>--amount &lt;n&gt;</code> (required)</td><td>Create or replace the monthly budget (year defaults to the current year).</td></tr>
+<tr><td><code>budget list</code></td><td><code>--year yyyy</code></td><td>List budgets, ordered by year then month.</td></tr>
+<tr><td><code>budget remove</code></td><td><code>--month 1-12</code> (required), <code>--year yyyy</code></td><td>Delete a monthly budget.</td></tr>
+</table>
+<pre><code>$ expense-cli budget set --month 8 --amount 15
+<span class="ok">[SUCCESS]</span> Budget for August 2026 set to $15.
+$ expense-cli summary --month 8
+Total expenses for August: $20
+...
+<span class="warntext">[WARNING]</span> Budget exceeded by $5 (budget: $15, spent: $20).</code></pre>
+<p>Budget warnings are advisory: the command still exits with <code>0</code>, so scripts can display the warning without failing.</p>
+
+<h2>Storage</h2>
+<table>
+<tr><th>Command</th><th>Description</th></tr>
+<tr><td><code>storage</code> / <code>storage info</code></td><td>Show the data-file path, directory, existence, size and last-modified time.</td></tr>
+<tr><td><code>storage path</code></td><td>Print only the resolved data-file path.</td></tr>
+<tr><td><code>storage init</code></td><td>Create the data file (and parent directory) if it does not exist yet.</td></tr>
+<tr><td><code>help</code>, <code>--help</code>, <code>-h</code></td><td>Show usage information.</td></tr>
+<tr><td><code>--version</code></td><td>Show version information.</td></tr>
+</table>
+
+<h2>Validation rules</h2>
+<ul>
+  <li>Description: 1–120 characters after trimming.</li>
+  <li>Amount: greater than 0, at most <code>1,000,000,000</code>, at most 2 decimal places.</li>
+  <li>Category: at most 50 characters; blank becomes <code>general</code>.</li>
+  <li>Month: 1–12. Year: 1–9999. Date: <code>yyyy-MM-dd</code>.</li>
+  <li>Expense IDs are positive integers assigned in increasing order and never reused.</li>
+</ul>
+
+<h2>Output labels &amp; exit codes</h2>
+<table>
+<tr><th>Label</th><th>Exit code</th><th>Meaning</th></tr>
+<tr><td><code>[SUCCESS]</code></td><td>0</td><td>Command completed successfully</td></tr>
+<tr><td><code>[ERROR]</code></td><td>1</td><td>Validation, not-found, conflict or storage failure</td></tr>
+<tr><td><code>[USAGE]</code></td><td>2</td><td>Invalid usage, such as a malformed amount, month or ID</td></tr>
+<tr><td><code>[WARNING]</code></td><td>0 (advisory)</td><td>A monthly budget has been exceeded</td></tr>
+</table>
+<p>Successful command output goes to stdout; errors and usage problems go to stderr, so the tool composes cleanly in shell pipelines.</p>
+</main>
+<footer>expense-cli manual · <a href="https://github.com/phatngth-dev/expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

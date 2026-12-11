@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development &amp; CI/CD — expense-cli manual</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">expense-cli <span>manual</span></a>
+  <nav>
+    <a href="getting-started.html">Getting started</a>
+    <a href="commands.html">Commands</a>
+    <a href="storage.html">Data, budgets &amp; export</a>
+    <a href="architecture.html">Architecture</a>
+    <a class="active" href="development.html">Development &amp; CI/CD</a>
+  </nav>
+</header>
+<main>
+<h1>Development &amp; CI/CD</h1>
+
+<h2>Task runner: Make and Just</h2>
+<p><code>Makefile</code> (POSIX/CI) and <code>justfile</code> (cross-platform) expose identical targets;
+CI calls the Make targets so local and CI commands cannot drift.</p>
+<table>
+<tr><th>Target</th><th>What it does</th></tr>
+<tr><td><code>make ci</code> / <code>just ci</code></td><td>Restore + format check + Release build + tests with the coverage gate</td></tr>
+<tr><td><code>make restore</code></td><td><code>dotnet tool restore</code> + package restore</td></tr>
+<tr><td><code>make format</code> / <code>format-fix</code></td><td>Verify formatting / apply formatting</td></tr>
+<tr><td><code>make build</code> / <code>make test</code></td><td>Release build (<code>VERSION=</code> stamps the assembly) / run tests</td></tr>
+<tr><td><code>make coverage</code></td><td>Tests under <code>dotnet-coverage</code>, then enforce 90% line / 80% branch</td></tr>
+<tr><td><code>make publish RID=linux-x64</code></td><td>Self-contained single-file publish used by the release workflow</td></tr>
+<tr><td><code>make smoke</code></td><td>End-to-end CLI smoke test against a temporary data file (Unix shells)</td></tr>
+<tr><td><code>make docs</code> / <code>just docs</code></td><td>Serve this manual locally at <code>http://localhost:8000</code></td></tr>
+</table>
+
+<h2>Tests &amp; coverage gate</h2>
+<pre><code>$ make test            # 355 tests across unit, CLI and integration projects
+$ make coverage        # coverage.runsettings limits collection to the shipped assemblies
+line coverage:   99.36% (required 90.00%)
+branch coverage: 95.06% (required 80.00%)
+coverage thresholds met</code></pre>
+<p>Coverage is collected with <code>dotnet-coverage</code> (pinned in <code>.config/dotnet-tools.json</code>) using
+<code>coverage.runsettings</code>, and enforced by <code>scripts/check-coverage.py</code> on the
+<code>ExpenseTracker.Application</code> and <code>expense-cli</code> assemblies only — test assemblies never inflate the numbers.</p>
+
+<h2>CI (GitHub Actions, free-tier friendly)</h2>
+<table>
+<tr><th>Workflow</th><th>Trigger</th><th>What it does</th></tr>
+<tr><td><code>ci.yml</code></td><td>Push/PR to <code>main</code>/<code>develop</code>, manual dispatch</td><td>One Ubuntu job: <code>make restore/format/build/coverage</code> with NuGet cache and a coverage artifact (7-day retention). A Windows compatibility job (direct dotnet commands) runs only on <code>main</code> pushes or manual dispatch. Documentation-only changes are ignored.</td></tr>
+<tr><td><code>release.yml</code></td><td>Tag <code>v*.*.*</code> or manual dispatch</td><td>Verifies with <code>make restore/build/test</code>, publishes self-contained binaries via <code>make publish</code> for <code>linux-x64</code>, <code>osx-arm64</code> and <code>win-x64</code>, generates <code>SHA256SUMS</code> and creates the GitHub release.</td></tr>
+<tr><td><code>pages.yml</code></td><td>Push to <code>main</code> touching <code>docs/**</code>, manual dispatch</td><td>Deploys this manual to GitHub Pages.</td></tr>
+</table>
+<p>The pipelines are deliberately small for free-tier minutes: no macOS matrix, no duplicate
+restore/build jobs, job timeouts set, and no NuGet package publishing anywhere.</p>
+
+<h2>This manual (GitHub Pages)</h2>
+<p>The manual is a dependency-free static site in <code>docs/</code> (plain HTML/CSS) deployed by
+<code>.github/workflows/pages.yml</code> (<code>actions/upload-pages-artifact</code> → <code>actions/deploy-pages</code>,
+Pages auto-enabled). Preview it locally with:</p>
+<pre><code>$ make docs     # or: just docs
+Serving HTTP on ::8000 ... (open http://localhost:8000)</code></pre>
+<p>To publish after pushing to GitHub: <strong>Settings → Pages → Source: GitHub Actions</strong> (the workflow’s
+<code>configure-pages</code> step enables it automatically), then run the <strong>Pages</strong> workflow once.</p>
+
+<h2>Contributing</h2>
+<p>See <code>CONTRIBUTING.md</code> in the repository: Conventional Commits, <code>main</code> always releasable,
+and <code>make ci</code> as the pre-PR check.</p>
+</main>
+<footer>expense-cli manual · <a href="https://github.com/phatngth-dev/expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

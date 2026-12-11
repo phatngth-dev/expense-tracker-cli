@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data, budgets &amp; export — expense-cli manual</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">expense-cli <span>manual</span></a>
+  <nav>
+    <a href="getting-started.html">Getting started</a>
+    <a href="commands.html">Commands</a>
+    <a class="active" href="storage.html">Data, budgets &amp; export</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="development.html">Development &amp; CI/CD</a>
+  </nav>
+</header>
+<main>
+<h1>Data, budgets &amp; export</h1>
+
+<h2>Where data lives</h2>
+<p>The data-file path is resolved in this order:</p>
+<ol>
+  <li><code>EXPENSETRACKER_DATA_FILE</code> environment variable, if set and non-blank.</li>
+  <li>Otherwise <code>expenses.json</code> in the current working directory.</li>
+</ol>
+<p>Relative paths are resolved against the working directory, separators are normalized for the
+current OS, and a leading <code>~</code> (or <code>~\</code>) expands to your home directory. Parent
+directories are created automatically when the file is first written.</p>
+<pre><code>$ expense-cli storage info
+<span class="ok">[SUCCESS]</span> Storage file: /home/you/expenses.json
+  Directory: /home/you
+  File name: expenses.json
+  Exists: yes
+  Size: 484 bytes
+  Last modified (UTC): 2026-12-11 08:08:56
+$ expense-cli storage path
+/home/you/expenses.json</code></pre>
+
+<h2>JSON format</h2>
+<p>Current files are a single versioned document:</p>
+<pre><code>{
+  "version": 1,
+  "nextExpenseId": 3,
+  "expenses": [
+    {
+      "id": 1,
+      "description": "Lunch",
+      "amount": 20,
+      "category": "Food",
+      "date": "2026-08-06",
+      "createdAt": "2026-08-06T12:00:00Z",
+      "updatedAt": "2026-08-06T12:00:00Z"
+    }
+  ],
+  "budgets": [
+    { "year": 2026, "month": 8, "amount": 15,
+      "createdAt": "2026-08-06T12:00:00Z", "updatedAt": "2026-08-06T12:00:00Z" }
+  ]
+}</code></pre>
+<ul>
+  <li><code>nextExpenseId</code> guarantees IDs are never reused, even after deleting the highest ID.</li>
+  <li>Older files containing a bare expense array (<code>[ ... ]</code>) are still read and upgraded in memory.</li>
+  <li>Empty or whitespace-only files are treated as an empty store.</li>
+  <li>Corrupt documents (null entries, invalid IDs/amounts, duplicate IDs or budgets) are rejected with a storage error instead of being silently repaired.</li>
+  <li>Writes are atomic: data is serialized to a temporary file and moved over the original only on success.</li>
+</ul>
+<div class="callout warn">Because the file is plain JSON, you can inspect or back it up with any text editor — but edit it only while <code>expense-cli</code> is not running.</div>
+
+<h2>Monthly budgets</h2>
+<ul>
+  <li>One budget per month/year; setting it again replaces the amount (preserving the original creation timestamp).</li>
+  <li><code>summary --month 8</code> shows <code>Budget: $100 (remaining: $80)</code> while under budget.</li>
+  <li>Over budget, it prints <code>[WARNING] Budget exceeded by $5 (budget: $15, spent: $20).</code> and still exits <code>0</code>.</li>
+</ul>
+
+<h2>CSV export</h2>
+<pre><code>$ expense-cli export --output expenses.csv
+<span class="ok">[SUCCESS]</span> Exported 2 expense(s) to /home/you/expenses.csv.
+$ head -3 expenses.csv
+Id,Date,Description,Amount,Category
+1,2026-08-06,Lunch,20.00,Food
+2,2026-08-10,Book,10.00,Education</code></pre>
+<p>Fields containing commas, quotes or newlines are quoted per CSV rules (embedded quotes are doubled).
+Combine <code>--output</code> with <code>--month</code>, <code>--year</code> and <code>--category</code> to export a filtered slice.</p>
+</main>
+<footer>expense-cli manual · <a href="https://github.com/phatngth-dev/expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

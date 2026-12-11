@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>expense-cli — Manual</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">expense-cli <span>manual</span></a>
+  <nav>
+    <a href="getting-started.html">Getting started</a>
+    <a href="commands.html">Commands</a>
+    <a href="storage.html">Data, budgets &amp; export</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="development.html">Development &amp; CI/CD</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <h1>expense-cli</h1>
+    <p class="lead">A small, cross-platform command-line expense tracker built with .NET 11.
+    Track expenses, categories and monthly budgets in a single local JSON file — no database, no server, no account.</p>
+    <p><span class="badge">.NET 11</span><span class="badge">single JSON file</span><span class="badge">CSV export</span><span class="badge">355 tests · 99% coverage</span></p>
+  </div>
+
+  <h2>Quick start</h2>
+  <pre><code>$ expense-cli add --description "Lunch" --amount 20 --category Food --date 2026-08-06
+<span class="ok">[SUCCESS]</span> Expense added successfully (ID: 1).
+$ expense-cli add --description "Book" --amount 10 --category Education --date 2026-08-10
+<span class="ok">[SUCCESS]</span> Expense added successfully (ID: 2).
+$ expense-cli summary --month 8
+Total expenses for August: $30
+Expense count: 2
+Totals by category:
+  Food                        $20
+  Education                   $10
+$ expense-cli budget set --month 8 --amount 25
+<span class="ok">[SUCCESS]</span> Budget for August 2026 set to $25.
+$ expense-cli summary --month 8
+Total expenses for August: $30
+...
+<span class="warntext">[WARNING]</span> Budget exceeded by $5 (budget: $25, spent: $30).</code></pre>
+
+  <h2>Manual</h2>
+  <div class="card-grid">
+    <div class="card"><h3><a href="getting-started.html">Getting started</a></h3><p>Install a release binary or build from source, then run your first commands.</p></div>
+    <div class="card"><h3><a href="commands.html">Commands reference</a></h3><p>Every command, its options, examples, output labels and exit codes.</p></div>
+    <div class="card"><h3><a href="storage.html">Data, budgets &amp; export</a></h3><p>Where data lives, the JSON format, monthly budgets and CSV export.</p></div>
+    <div class="card"><h3><a href="architecture.html">Architecture</a></h3><p>Domain/application/CLI layers, per-resource modules, error codes and the railway style.</p></div>
+    <div class="card"><h3><a href="development.html">Development &amp; CI/CD</a></h3><p>Make/Just task runners, tests, the 90/80 coverage gate, and the GitHub workflows.</p></div>
+    <div class="card"><h3>Source code</h3><p>Browse the project on <a href="https://github.com/phatngth-dev/expense-tracker-cli">GitHub</a>.</p></div>
+  </div>
+
+  <h2>Features</h2>
+  <ul>
+    <li>Add, update, delete and list expenses (filter by month, year, category).</li>
+    <li>Summaries for all expenses or a month/year, grouped by category.</li>
+    <li>Monthly budgets with a <code>[WARNING]</code> when spending exceeds the budget.</li>
+    <li>CSV export for spreadsheets and scripts.</li>
+    <li>Plain JSON storage you can inspect, back up or edit by hand.</li>
+    <li>Script-friendly output labels and exit codes (<code>0</code> success, <code>1</code> failure, <code>2</code> usage).</li>
+  </ul>
+</main>
+<footer>expense-cli manual · <a href="https://github.com/phatngth-dev/expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>
