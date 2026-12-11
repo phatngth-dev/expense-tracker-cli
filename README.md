@@ -398,7 +398,8 @@ make help      # list all targets
 ```
 
 Targets: `restore`, `format`, `format-fix`, `build`, `run` (`ARGS=...`),
-`test`, `coverage`, `ci`, `clean`, `publish` (`RID=... VERSION=...`), `smoke`.
+`test`, `coverage`, `ci`, `clean`, `publish` (`RID=... VERSION=...`), `smoke`,
+`sdk-version`, `changelog` (`VERSION=...`).
 
 ## CI/CD
 
@@ -408,8 +409,19 @@ Targets: `restore`, `format`, `format-fix`, `build`, `run` (`ARGS=...`),
 | `Release` | Tag `v*.*.*` or manual dispatch | Verifies with `make restore/build/test`, publishes self-contained single-file binaries via `make publish` for `linux-x64`, `osx-arm64` and `win-x64`, generates `SHA256SUMS` and creates a GitHub release. |
 
 The pipelines are intentionally small to stay within free-tier GitHub Actions
-minutes: no macOS matrix, no duplicate restore/build jobs, no package publishing,
-and documentation-only changes are ignored.
+minutes: no macOS matrix, no duplicate restore/build jobs, no package
+publishing, and documentation-only changes are ignored. Specifically:
+
+- superseded CI runs are cancelled via workflow concurrency
+- NuGet packages are cached between runs
+- the Windows job (2× minute multiplier) runs only on `main` pushes or manual dispatch
+- job timeouts (5–10 min) are sized to observed ~1–2 min runs, so a hung job stops early
+- artifact retention is short: coverage reports 3 days, intermediate release
+  artifacts 1 day (release assets themselves are permanent)
+- Dependabot runs monthly with grouped minor/patch updates (one PR per group:
+  `microsoft-extensions`, `test-stack`, `runtime`, `github-actions`), majors as
+  individual PRs, at most one open PR per ecosystem, labelled so dependency
+  bumps group correctly in the release notes
 
 Create a release by pushing a semantic-version tag:
 
@@ -417,6 +429,21 @@ Create a release by pushing a semantic-version tag:
 git tag v0.1.0
 git push origin v0.1.0
 ```
+
+### Release notes and changelog
+
+GitHub release notes are auto-generated from PR titles — Conventional Commits,
+grouped by the label-based categories in `.github/release.yml` (Features,
+Bug Fixes, Dependencies, Build & CI/CD, …). On every tag, the release workflow
+also maintains [`CHANGELOG.md`](CHANGELOG.md): it runs
+`make changelog VERSION=<version>`, which folds the Conventional Commits since
+the previous tag into a new `## [version]` section (clearing the
+`## [Unreleased]` staging notes), then commits the result to `main` as
+`chore(release): add changelog for v<version>`. That bot push uses
+`GITHUB_TOKEN`, which does not trigger workflows, so it costs no CI minutes.
+Preview a section locally with
+`python3 scripts/update-changelog.py --version <version> --dry-run`; the
+generator is idempotent — re-running it for an existing version is a no-op.
 
 Branch and release conventions are documented in
 [CONTRIBUTING.md](CONTRIBUTING.md).

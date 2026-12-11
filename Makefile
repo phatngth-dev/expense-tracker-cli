@@ -10,7 +10,7 @@ SLN := expense-tracker-cli.slnx
 COVERAGE_DIR := artifacts/coverage
 COVERAGE_FILE := $(COVERAGE_DIR)/coverage.xml
 
-.PHONY: help sdk-version restore format format-fix build run test coverage ci clean publish smoke docs
+.PHONY: help sdk-version restore format format-fix build run test coverage ci clean publish smoke docs changelog
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -68,6 +68,9 @@ publish: ## Publish a self-contained single-file CLI for RID (used by release wo
 
 docs: ## Serve the manual locally at http://localhost:8000
 	python3 -m http.server 8000 --directory docs
+
+changelog: ## Update CHANGELOG.md for VERSION from Conventional Commits since last tag
+	python3 scripts/update-changelog.py --version $(VERSION)
 
 smoke: build ## End-to-end CLI smoke test against a temporary data file (Unix shells)
 	@set -e; \
